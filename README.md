@@ -1,36 +1,98 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# DIGIT
 
-## Getting Started
+Batumi-first IT service dispatch platform.
 
-First, run the development server:
+## Stack
+
+- Next.js App Router + TypeScript
+- Tailwind CSS
+- Supabase Auth, Postgres, Storage, RLS
+- Framer Motion
+- Lucide icons
+
+## Current Flow
+
+- `/en` and `/ka` localized entry points
+- Google login button wired for Supabase OAuth
+- User issue posting screen
+- Worker application screen
+- Manager dashboard preview
+- Supabase SQL schema with roles, jobs, images, worker applications, messages, and RLS policies
+
+## Setup
+
+1. Create a free Supabase project.
+2. In Supabase SQL Editor, run `supabase/schema.sql`.
+   - If only the final storage line fails because it was run by itself, run `supabase/storage-bucket.sql`.
+3. Enable Google provider in Supabase Auth.
+4. Copy `.env.example` to `.env.local`.
+5. Fill:
+
+```bash
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_ANON_KEY=
+```
+
+6. Run:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Current Supabase Migrations
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+If you already ran the first schema, also run these when added:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```sql
+-- supabase/add-job-contact-phone.sql
+alter table public.jobs
+add column if not exists contact_phone text;
+```
 
-## Learn More
+```sql
+-- supabase/harden-job-updates.sql
+drop policy if exists "assigned workers can progress jobs" on public.jobs;
 
-To learn more about Next.js, take a look at the following resources:
+create policy "assigned workers can progress jobs"
+on public.jobs for update
+using (
+  worker_id = auth.uid()
+  and status in ('ASSIGNED', 'IN_PROGRESS')
+)
+with check (
+  worker_id = auth.uid()
+  and status in ('IN_PROGRESS', 'COMPLETED')
+);
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Deployment Notes
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+For Vercel:
 
-## Deploy on Vercel
+1. Push this project to GitHub.
+2. Import the repo in Vercel.
+3. Add environment variables:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_ANON_KEY=
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+4. In Supabase Auth URL configuration, add the Vercel domain:
+
+```txt
+Site URL: https://your-domain.vercel.app
+Redirect URL: https://your-domain.vercel.app/**
+```
+
+5. In Google Cloud OAuth, add the production Supabase callback URL if needed:
+
+```txt
+https://zkkmpsnqmyxnrlfxejpe.supabase.co/auth/v1/callback
+```
+
+## Design Direction
+
+- Marketplace trust and posting flow inspired by Upwork.
+- Operational dashboard clarity inspired by Linear-style product tooling.
+- Componentized React/Tailwind approach compatible with 21st.dev and shadcn-style blocks.

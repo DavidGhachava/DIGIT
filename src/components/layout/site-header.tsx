@@ -1,4 +1,4 @@
-import { BriefcaseBusiness, ClipboardPlus, LayoutDashboard, LogIn, ShieldCheck, Sparkles, Wrench } from "lucide-react";
+import { BriefcaseBusiness, ClipboardPlus, LayoutDashboard, LogIn, ShieldCheck, Wrench } from "lucide-react";
 import type { Locale } from "@/lib/i18n";
 import { getDictionary } from "@/lib/i18n";
 import { createClient } from "@/lib/supabase/server";
@@ -53,18 +53,18 @@ export async function SiteHeader({
   const accountLabel = displayName || "Account";
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#dfe6f2] bg-white/82 backdrop-blur-xl">
-      <div className="mx-auto flex h-[68px] w-full max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-40 border-b border-[#deded7] bg-white">
+      <div className="mx-auto flex h-[72px] w-full max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <a href={`/${locale}`} className="flex items-center gap-2 text-base font-bold text-[#14211f]">
-          <span className="grid size-9 place-items-center rounded-xl bg-[#101522] text-white shadow-sm shadow-blue-950/20">
+          <span className="grid size-9 place-items-center rounded-xl bg-[#111111] text-white shadow-sm">
             <BriefcaseBusiness size={17} />
           </span>
-          <span>{nav.product}</span>
-          <span className="hidden rounded-full border border-[#dbe4f4] bg-[#f6f8fc] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-normal text-[#536075] sm:inline-flex">
+          <span className="text-xl">{nav.product}</span>
+          <span className="hidden rounded-full border border-[#deded7] bg-[#f7f7f2] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-normal text-[#5f5f5f] sm:inline-flex">
             {nav.batumi}
           </span>
         </a>
-        <nav className="hidden items-center gap-6 text-sm font-medium text-[#536075] md:flex">
+        <nav className="hidden items-center gap-7 text-sm font-semibold text-[#33332f] md:flex">
           <a href={`/${locale}#services`} className="inline-flex items-center gap-2 transition hover:text-[var(--digit-accent)]">
             <Wrench size={16} />
             {nav.services}
@@ -72,9 +72,8 @@ export async function SiteHeader({
           <a href={`/${locale}#how-it-works`} className="transition hover:text-[var(--digit-accent)]">
             {nav.howItWorks}
           </a>
-          <a href={`/${locale}#for-businesses`} className="inline-flex items-center gap-2 transition hover:text-[var(--digit-accent)]">
-            <Sparkles size={16} />
-            {nav.forBusinesses}
+          <a href={`/${locale}#services`} className="transition hover:text-[var(--digit-accent)]">
+            Find workers
           </a>
           <a href={`/${locale}/dashboard`} className="inline-flex items-center gap-2 transition hover:text-[var(--digit-accent)]">
             <LayoutDashboard size={16} />
@@ -93,7 +92,7 @@ export async function SiteHeader({
           ) : null}
         </nav>
         <div className="flex items-center gap-2">
-          <LinkButton href={`/${locale}/post-issue`} className="hidden sm:inline-flex">
+          <LinkButton href={`/${locale}/post-issue`} className="hidden rounded-full sm:inline-flex">
             <ClipboardPlus size={16} />
             {nav.postProblem}
           </LinkButton>

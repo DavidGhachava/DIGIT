@@ -1,11 +1,11 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f5f7fb;
-  --foreground: #111827;
-  --digit-accent: #2563eb;
-  --digit-accent-dark: #1d4ed8;
-  --digit-accent-soft: #eef4ff;
+  --background: #f7f7f2;
+  --foreground: #111111;
+  --digit-accent: #14a800;
+  --digit-accent-dark: #108a00;
+  --digit-accent-soft: #e9f7e7;
 }
 
 @theme inline {
@@ -34,8 +34,8 @@ select {
 }
 
 ::selection {
-  background: #c7d7ff;
-  color: #0f172a;
+  background: #b7f7a8;
+  color: #111111;
 }
 
 [data-digit-theme="violet"] {

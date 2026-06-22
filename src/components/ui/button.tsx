@@ -3,8 +3,8 @@ import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from "reac
 import { cn } from "@/lib/utils";
 
 const variants = {
-  primary: "bg-[var(--digit-accent)] text-white shadow-sm shadow-blue-950/20 hover:bg-[var(--digit-accent-dark)]",
-  secondary: "border border-[#d8deea] bg-white text-[#111827] hover:border-[#b9c3d6] hover:bg-[#f8fbff]",
+  primary: "bg-[var(--digit-accent)] text-white shadow-sm shadow-black/10 hover:bg-[var(--digit-accent-dark)]",
+  secondary: "border border-[#d0d0c8] bg-white text-[#111111] hover:border-[#111111] hover:bg-[#f7f7f2]",
   ghost: "text-[#536075] hover:bg-[var(--digit-accent-soft)] hover:text-[#111827]",
   dark: "bg-[#101522] text-white hover:bg-[#1a2335]",
   warm: "bg-[#f5b84b] text-[#201500] hover:bg-[#eaa733]",

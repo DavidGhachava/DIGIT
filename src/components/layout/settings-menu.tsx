@@ -71,7 +71,7 @@ export function SettingsMenu({ locale, accountKey }: SettingsMenuProps) {
         aria-label={text.title}
         title={text.title}
         onClick={() => setOpen((value) => !value)}
-        className="grid size-11 place-items-center rounded-full border border-white/16 bg-white/8 text-white transition hover:bg-white/14"
+        className="grid size-11 place-items-center rounded-full border border-[#d0d0c8] bg-white text-[#111111] transition hover:border-[#111111] hover:bg-[#f7f7f2]"
       >
         <Settings size={17} />
       </button>

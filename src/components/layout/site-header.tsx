@@ -1,4 +1,4 @@
-import { ChevronDown, ClipboardPlus, LayoutDashboard, LogIn, ShieldCheck, Wrench } from "lucide-react";
+import { ClipboardPlus, LayoutDashboard, LogIn, ShieldCheck, Wrench } from "lucide-react";
 import type { Locale } from "@/lib/i18n";
 import { getDictionary } from "@/lib/i18n";
 import { createClient } from "@/lib/supabase/server";
@@ -12,6 +12,7 @@ type SiteHeaderProps = {
   role?: string;
   displayName?: string | null;
   accountKey?: string;
+  variant?: "light" | "dark";
 };
 
 export async function SiteHeader({
@@ -21,6 +22,7 @@ export async function SiteHeader({
   role: roleProp,
   displayName: displayNameProp,
   accountKey: accountKeyProp,
+  variant = "light",
 }: SiteHeaderProps) {
   const dict = getDictionary(locale);
   const nav = dict.nav as Record<string, string>;
@@ -51,60 +53,59 @@ export async function SiteHeader({
   const showAdmin = isStaff || role === "MANAGER" || role === "ADMIN";
   const showWorker = role === "WORKER";
   const accountLabel = displayName || "Account";
+  const isDark = variant === "dark";
 
   return (
-    <header className="sticky top-0 z-40 border-b border-white/10 bg-[#111111] text-white">
-      <div className="mx-auto flex h-[72px] w-full max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <a href={`/${locale}`} className="flex items-center gap-2 text-[28px] font-bold leading-none tracking-[-0.04em] text-white">
-          {nav.product.toLowerCase()}
-          <span className="hidden rounded-full border border-white/15 bg-white/8 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-normal text-white/70 sm:inline-flex">
+    <header className={`sticky top-0 z-40 border-b backdrop-blur ${isDark ? "border-white/10 bg-[#111111]" : "border-[#deded7] bg-white/95"}`}>
+      <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-5 sm:px-8 lg:px-12">
+        <a href={`/${locale}`} className={`flex items-center gap-2 text-2xl font-bold leading-none tracking-[-0.04em] ${isDark ? "text-white" : "text-[#111111]"}`}>
+          DIGIT
+          <span className={`hidden rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-normal sm:inline-flex ${isDark ? "border-white/20 bg-white/10 text-white/70" : "border-[#deded7] bg-[#f7f7f2] text-[#5f5f5f]"}`}>
             {nav.batumi}
           </span>
         </a>
-        <nav className="hidden items-center gap-8 text-sm font-semibold text-white/88 md:flex">
-          <a href={`/${locale}#services`} className="group inline-flex items-center gap-1 transition hover:text-white">
+        <nav className={`hidden items-center gap-6 text-sm font-semibold md:flex ${isDark ? "text-white/86" : "text-[#33332f]"}`}>
+          <a href={`/${locale}#services`} className="inline-flex items-center gap-2 transition hover:text-[#14a800]">
             <Wrench size={16} />
             {nav.services}
-            <ChevronDown size={14} className="transition group-hover:translate-y-0.5" />
           </a>
-          <a href={`/${locale}#how-it-works`} className="group inline-flex items-center gap-1 transition hover:text-white">
+          <a href={`/${locale}#how-it-works`} className="transition hover:text-[#14a800]">
             {nav.howItWorks}
-            <ChevronDown size={14} className="transition group-hover:translate-y-0.5" />
           </a>
-          <a href={`/${locale}#services`} className="group inline-flex items-center gap-1 transition hover:text-white">
+          <a href={`/${locale}#services`} className="transition hover:text-[#14a800]">
             Find workers
-            <ChevronDown size={14} className="transition group-hover:translate-y-0.5" />
           </a>
-          <a href={`/${locale}/dashboard`} className="inline-flex items-center gap-2 transition hover:text-white">
+          <a href={`/${locale}/dashboard`} className="inline-flex items-center gap-2 transition hover:text-[#14a800]">
             <LayoutDashboard size={16} />
             {nav.dashboard}
           </a>
           {showWorker ? (
-            <a href={`/${locale}/worker/jobs`} className="transition hover:text-white">
+            <a href={`/${locale}/worker/jobs`} className="transition hover:text-[#14a800]">
               {nav.workerJobs}
             </a>
           ) : null}
           {showAdmin ? (
-            <a href={`/${locale}/admin`} className="inline-flex items-center gap-2 transition hover:text-white">
+            <a href={`/${locale}/admin`} className="inline-flex items-center gap-2 transition hover:text-[#14a800]">
               <ShieldCheck size={16} />
               {nav.admin}
             </a>
           ) : null}
         </nav>
         <div className="flex items-center gap-2">
-          <LinkButton href={`/${locale}/post-issue`} className="hidden rounded-full sm:inline-flex">
+          <LinkButton href={`/${locale}/post-issue`} className="h-10 rounded-full px-3 text-sm sm:px-4">
             <ClipboardPlus size={16} />
-            {nav.postProblem}
+            <span className="hidden sm:inline">{nav.postProblem}</span>
+            <span className="sm:hidden">Post</span>
           </LinkButton>
           {signedIn ? (
             <>
-              <LinkButton href={`/${locale}/dashboard`} variant="ghost" className="hidden text-white hover:bg-white/10 hover:text-white lg:inline-flex">
+              <LinkButton href={`/${locale}/dashboard`} variant="secondary" className={`hidden h-10 lg:inline-flex ${isDark ? "border-white/15 bg-white/10 text-white hover:bg-white/15" : ""}`}>
                 {accountLabel}
               </LinkButton>
               <SettingsMenu locale={locale} accountKey={accountKey} />
             </>
           ) : (
-            <LinkButton href={`/${locale}/login`} variant="ghost" className="text-white hover:bg-white/10 hover:text-white">
+            <LinkButton href={`/${locale}/login`} variant="secondary" className={isDark ? "border-white/15 bg-transparent text-white hover:bg-white/10 hover:text-white" : ""}>
               <LogIn size={16} />
               {nav.login}
             </LinkButton>

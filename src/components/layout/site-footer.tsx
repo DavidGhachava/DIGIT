@@ -6,7 +6,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
 
   return (
     <footer className="border-t border-[#dfe6f2] bg-white">
-      <div className="mx-auto grid w-full max-w-7xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[1.2fr_0.8fr_0.8fr_0.8fr] lg:px-8">
+      <div className="mx-auto grid w-full max-w-6xl gap-8 px-5 py-10 sm:px-8 lg:grid-cols-[1.2fr_0.8fr_0.8fr_0.8fr] lg:px-12">
         <div>
           <a href={`/${locale}`} className="inline-flex items-center gap-2 text-base font-bold text-[#101522]">
             <span className="grid size-9 place-items-center rounded-xl bg-[#101522] text-white">
@@ -14,7 +14,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
             </span>
             DIGIT
           </a>
-          <p className="mt-4 max-w-sm text-sm leading-6 text-[#536075]">{footer.description}</p>
+          <p className="mt-4 max-w-xs text-sm leading-6 text-[#536075]">{footer.description}</p>
         </div>
 
         <div>
@@ -45,7 +45,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
         </div>
       </div>
       <div className="border-t border-[#edf1f7] py-5">
-        <div className="mx-auto flex w-full max-w-7xl flex-col gap-2 px-4 text-xs text-[#64748b] sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+        <div className="mx-auto flex w-full max-w-6xl flex-col gap-2 px-5 text-xs text-[#64748b] sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-12">
           <p>{footer.copyright}</p>
           <p>{footer.languageReady}</p>
         </div>

@@ -15,7 +15,7 @@ export default async function LocaleHome({ params }: { params: Promise<{ locale:
 
   return (
     <>
-      <SiteHeader locale={locale as Locale} />
+      <SiteHeader locale={locale as Locale} variant="dark" />
       <main>
         <Hero locale={locale as Locale} />
         <ServiceMarketplace locale={locale as Locale} />

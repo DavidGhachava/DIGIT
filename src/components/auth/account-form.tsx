@@ -1,0 +1,144 @@
+"use client";
+
+import { useState } from "react";
+import { Mail, UserRound } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input, Label } from "@/components/ui/field";
+import { createClient } from "@/lib/supabase/client";
+import { GoogleLoginButton } from "@/components/auth/google-login-button";
+
+type Mode = "login" | "signup";
+
+export function AccountForm({ locale, nextPath }: { locale: string; nextPath: string }) {
+  const [mode, setMode] = useState<Mode>("signup");
+  const [error, setError] = useState<string | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+
+  async function onSubmit(formData: FormData) {
+    setError(null);
+    setMessage(null);
+    setIsLoading(true);
+
+    const email = String(formData.get("email") ?? "").trim();
+    const password = String(formData.get("password") ?? "");
+    const fullName = String(formData.get("full_name") ?? "").trim();
+    const phone = String(formData.get("phone") ?? "").trim();
+    const supabase = createClient();
+
+    if (mode === "signup") {
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          data: { full_name: fullName },
+          emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextPath)}`,
+        },
+      });
+
+      if (error) {
+        setError(error.message);
+        setIsLoading(false);
+        return;
+      }
+
+      if (data.user) {
+        await supabase
+          .from("profiles")
+          .update({ full_name: fullName || email, phone: phone || null })
+          .eq("id", data.user.id);
+      }
+
+      if (data.session) {
+        window.location.href = nextPath;
+        return;
+      }
+
+      setMessage("Account created. Check your email if Supabase asks for confirmation, then sign in.");
+      setMode("login");
+      setIsLoading(false);
+      return;
+    }
+
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+
+    if (error) {
+      setError(error.message);
+      setIsLoading(false);
+      return;
+    }
+
+    window.location.href = nextPath;
+  }
+
+  return (
+    <div>
+      <div className="grid grid-cols-2 rounded-full border border-[#deded7] bg-[#f7f7f2] p-1">
+        {(["signup", "login"] as Mode[]).map((item) => (
+          <button
+            key={item}
+            type="button"
+            onClick={() => {
+              setMode(item);
+              setError(null);
+              setMessage(null);
+            }}
+            className={`h-9 rounded-full text-sm font-semibold transition ${
+              mode === item ? "bg-[#111111] text-white" : "text-[#5f5f5f] hover:bg-white"
+            }`}
+          >
+            {item === "signup" ? "Create account" : "Log in"}
+          </button>
+        ))}
+      </div>
+
+      <form action={onSubmit} className="mt-5 grid gap-4">
+        {mode === "signup" ? (
+          <>
+            <div>
+              <Label htmlFor="full_name">Name</Label>
+              <Input id="full_name" name="full_name" autoComplete="name" placeholder="David" required />
+            </div>
+            <div>
+              <Label htmlFor="phone">Phone</Label>
+              <Input id="phone" name="phone" type="tel" autoComplete="tel" placeholder="+995 555 12 34 56" />
+            </div>
+          </>
+        ) : null}
+
+        <div>
+          <Label htmlFor="email">Email</Label>
+          <Input id="email" name="email" type="email" autoComplete="email" placeholder="you@example.com" required />
+        </div>
+        <div>
+          <Label htmlFor="password">Password</Label>
+          <Input
+            id="password"
+            name="password"
+            type="password"
+            autoComplete={mode === "signup" ? "new-password" : "current-password"}
+            minLength={6}
+            placeholder="Minimum 6 characters"
+            required
+          />
+        </div>
+
+        {error ? <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p> : null}
+        {message ? <p className="rounded-lg bg-[#e9f7e7] p-3 text-sm text-[#106a08]">{message}</p> : null}
+
+        <Button type="submit" className="w-full rounded-full" disabled={isLoading}>
+          {mode === "signup" ? <UserRound size={17} /> : <Mail size={17} />}
+          {isLoading ? "Please wait..." : mode === "signup" ? "Create account" : "Log in"}
+        </Button>
+      </form>
+
+      <div className="my-5 flex items-center gap-3 text-xs text-[#7a7a73]">
+        <span className="h-px flex-1 bg-[#deded7]" />
+        or
+        <span className="h-px flex-1 bg-[#deded7]" />
+      </div>
+
+      <GoogleLoginButton locale={locale} nextPath={nextPath} />
+    </div>
+  );
+}

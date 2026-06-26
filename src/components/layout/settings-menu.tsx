@@ -71,13 +71,13 @@ export function SettingsMenu({ locale, accountKey }: SettingsMenuProps) {
         aria-label={text.title}
         title={text.title}
         onClick={() => setOpen((value) => !value)}
-        className="grid size-11 place-items-center rounded-full border border-[#d0d0c8] bg-white text-[#111111] transition hover:border-[#111111] hover:bg-[#f7f7f2]"
+        className="grid size-10 place-items-center rounded-full border border-[#d0d0c8] bg-white text-[#111111] transition hover:border-[#111111] hover:bg-[#f7f7f2] sm:size-11"
       >
         <Settings size={17} />
       </button>
 
       {open ? (
-        <div className="absolute right-0 top-13 z-50 w-[340px] overflow-hidden rounded-2xl border border-[#d8deea] bg-white shadow-2xl shadow-slate-950/15">
+        <div className="absolute right-0 top-12 z-50 w-[min(340px,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-[#d8deea] bg-white shadow-2xl shadow-slate-950/15 sm:top-13">
           <div className="border-b border-[#edf1f7] p-4">
             <p className="text-sm font-semibold text-[#101522]">{text.title}</p>
             <p className="mt-1 text-xs leading-5 text-[#64748b]">{text.subtitle}</p>
@@ -130,7 +130,7 @@ export function SettingsMenu({ locale, accountKey }: SettingsMenuProps) {
                 <Palette size={14} />
                 {text.accentTheme}
               </div>
-              <div className="grid grid-cols-4 gap-2">
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {themes.map((item) => (
                   <button
                     key={item.id}

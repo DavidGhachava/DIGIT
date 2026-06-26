@@ -57,14 +57,14 @@ export async function SiteHeader({
 
   return (
     <header className={`sticky top-0 z-40 border-b backdrop-blur ${isDark ? "border-white/10 bg-[#111111]" : "border-[#deded7] bg-white/95"}`}>
-      <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-5 sm:px-8 lg:px-12">
+      <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-4 px-5 sm:px-8 lg:px-12">
         <a href={`/${locale}`} className={`flex items-center gap-2 text-2xl font-bold leading-none tracking-[-0.04em] ${isDark ? "text-white" : "text-[#111111]"}`}>
           DIGIT
           <span className={`hidden rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-normal sm:inline-flex ${isDark ? "border-white/20 bg-white/10 text-white/70" : "border-[#deded7] bg-[#f7f7f2] text-[#5f5f5f]"}`}>
             {nav.batumi}
           </span>
         </a>
-        <nav className={`hidden items-center gap-6 text-sm font-semibold md:flex ${isDark ? "text-white/86" : "text-[#33332f]"}`}>
+        <nav className={`hidden shrink-0 items-center gap-5 text-sm font-semibold md:flex ${isDark ? "text-white/86" : "text-[#33332f]"}`}>
           <a href={`/${locale}#services`} className="inline-flex items-center gap-2 transition hover:text-[#14a800]">
             <Wrench size={16} />
             {nav.services}
@@ -91,7 +91,7 @@ export async function SiteHeader({
             </a>
           ) : null}
         </nav>
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           <LinkButton href={`/${locale}/post-issue`} className="h-10 rounded-full px-3 text-sm sm:px-4">
             <ClipboardPlus size={16} />
             <span className="hidden sm:inline">{nav.postProblem}</span>

@@ -40,7 +40,7 @@ export async function SiteHeader({
 
     signedIn = Boolean(userData.user);
     role = profile?.role ?? "USER";
-    displayName = profile?.full_name || userData.user?.email?.split("@")[0] || "Account";
+    displayName = profile?.full_name || userData.user?.email?.split("@")[0] || nav.account;
     accountKey = userData.user?.id ?? "guest";
   }
 
@@ -52,7 +52,7 @@ export async function SiteHeader({
 
   const showAdmin = isStaff || role === "MANAGER" || role === "ADMIN";
   const showWorker = role === "WORKER";
-  const accountLabel = displayName || "Account";
+  const accountLabel = displayName || nav.account;
   const isDark = variant === "dark";
 
   return (
@@ -73,7 +73,7 @@ export async function SiteHeader({
             {nav.howItWorks}
           </a>
           <a href={`/${locale}#services`} className="transition hover:text-[#14a800]">
-            Find workers
+            {nav.findWorkers}
           </a>
           <a href={`/${locale}/dashboard`} className="inline-flex items-center gap-2 transition hover:text-[#14a800]">
             <LayoutDashboard size={16} />
@@ -95,7 +95,7 @@ export async function SiteHeader({
           <LinkButton href={`/${locale}/post-issue`} className="h-10 rounded-full px-3 text-sm sm:px-4">
             <ClipboardPlus size={16} />
             <span className="hidden sm:inline">{nav.postProblem}</span>
-            <span className="sm:hidden">Post</span>
+            <span className="sm:hidden">{nav.postShort}</span>
           </LinkButton>
           {signedIn ? (
             <>

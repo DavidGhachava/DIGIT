@@ -3,9 +3,11 @@
 import { useState } from "react";
 import { LogIn } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { getDictionary, isLocale } from "@/lib/i18n";
 import { createClient } from "@/lib/supabase/client";
 
 export function GoogleLoginButton({ locale, nextPath }: { locale: string; nextPath?: string }) {
+  const text = getDictionary(isLocale(locale) ? locale : "en").auth;
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -35,7 +37,7 @@ export function GoogleLoginButton({ locale, nextPath }: { locale: string; nextPa
     <div>
       <Button className="w-full" onClick={signIn} disabled={isLoading}>
         <LogIn size={17} />
-        {isLoading ? "Opening Google..." : "Continue with Google"}
+        {isLoading ? text.openingGoogle : text.google}
       </Button>
       {error ? <p className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p> : null}
     </div>

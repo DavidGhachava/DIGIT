@@ -6,10 +6,12 @@ import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/field";
 import { createClient } from "@/lib/supabase/client";
 import { GoogleLoginButton } from "@/components/auth/google-login-button";
+import { getDictionary, isLocale } from "@/lib/i18n";
 
 type Mode = "login" | "signup";
 
 export function AccountForm({ locale, nextPath }: { locale: string; nextPath: string }) {
+  const text = getDictionary(isLocale(locale) ? locale : "en").auth;
   const [mode, setMode] = useState<Mode>("signup");
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -54,7 +56,7 @@ export function AccountForm({ locale, nextPath }: { locale: string; nextPath: st
         return;
       }
 
-      setMessage("Account created. Check your email if Supabase asks for confirmation, then sign in.");
+      setMessage(text.created);
       setMode("login");
       setIsLoading(false);
       return;
@@ -87,7 +89,7 @@ export function AccountForm({ locale, nextPath }: { locale: string; nextPath: st
               mode === item ? "bg-[#111111] text-white" : "text-[#5f5f5f] hover:bg-white"
             }`}
           >
-            {item === "signup" ? "Create account" : "Log in"}
+            {item === "signup" ? text.signup : text.login}
           </button>
         ))}
       </div>
@@ -96,29 +98,29 @@ export function AccountForm({ locale, nextPath }: { locale: string; nextPath: st
         {mode === "signup" ? (
           <>
             <div>
-              <Label htmlFor="full_name">Name</Label>
-              <Input id="full_name" name="full_name" autoComplete="name" placeholder="David" required />
+              <Label htmlFor="full_name">{text.name}</Label>
+              <Input id="full_name" name="full_name" autoComplete="name" placeholder={text.namePlaceholder} required />
             </div>
             <div>
-              <Label htmlFor="phone">Phone</Label>
-              <Input id="phone" name="phone" type="tel" autoComplete="tel" placeholder="+995 555 12 34 56" />
+              <Label htmlFor="phone">{text.phone}</Label>
+              <Input id="phone" name="phone" type="tel" autoComplete="tel" placeholder={text.phonePlaceholder} />
             </div>
           </>
         ) : null}
 
         <div>
-          <Label htmlFor="email">Email</Label>
-          <Input id="email" name="email" type="email" autoComplete="email" placeholder="you@example.com" required />
+          <Label htmlFor="email">{text.email}</Label>
+          <Input id="email" name="email" type="email" autoComplete="email" placeholder={text.emailPlaceholder} required />
         </div>
         <div>
-          <Label htmlFor="password">Password</Label>
+          <Label htmlFor="password">{text.password}</Label>
           <Input
             id="password"
             name="password"
             type="password"
             autoComplete={mode === "signup" ? "new-password" : "current-password"}
             minLength={6}
-            placeholder="Minimum 6 characters"
+            placeholder={text.passwordPlaceholder}
             required
           />
         </div>
@@ -128,13 +130,13 @@ export function AccountForm({ locale, nextPath }: { locale: string; nextPath: st
 
         <Button type="submit" className="w-full rounded-full" disabled={isLoading}>
           {mode === "signup" ? <UserRound size={17} /> : <Mail size={17} />}
-          {isLoading ? "Please wait..." : mode === "signup" ? "Create account" : "Log in"}
+          {isLoading ? text.pleaseWait : mode === "signup" ? text.signup : text.login}
         </Button>
       </form>
 
       <div className="my-5 flex items-center gap-3 text-xs text-[#7a7a73]">
         <span className="h-px flex-1 bg-[#deded7]" />
-        or
+        {text.or}
         <span className="h-px flex-1 bg-[#deded7]" />
       </div>
 

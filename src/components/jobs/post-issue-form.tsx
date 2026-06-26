@@ -5,21 +5,21 @@ import { Camera, CheckCircle2, Send } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input, Label, Textarea } from "@/components/ui/field";
+import { getDictionary, isLocale } from "@/lib/i18n";
 import { createClient } from "@/lib/supabase/client";
 import type { JobCategory } from "@/types/database";
 
-const services: Array<{ label: string; db: JobCategory; price: string; hint: string }> = [
-  { label: "Computer / office help", db: "COMPUTER_REPAIR", price: "30 GEL", hint: "PC, printer, Wi-Fi, software, slow computer" },
-  { label: "Website fix", db: "WEBSITE", price: "40 GEL", hint: "Broken button, text/image update, mobile issue, hosting/domain" },
-  { label: "New website", db: "WEBSITE", price: "150 GEL", hint: "Business website, landing page, booking/menu page" },
-  { label: "Design", db: "DESIGN", price: "50 GEL", hint: "Logo, menu, poster, banner, social post, UI screen" },
-  { label: "Social media / marketing", db: "SOCIAL_MEDIA", price: "60 GEL", hint: "Instagram setup, posts, reels, Google Business, ads setup" },
-  { label: "Network / Wi-Fi", db: "NETWORKING", price: "50 GEL", hint: "Router, office Wi-Fi, printer network, CCTV internet" },
-  { label: "App help", db: "APP", price: "150 GEL", hint: "Small app, prototype, bug fix, feature update" },
-  { label: "Other IT task", db: "OTHER", price: "Manager estimate", hint: "Anything else connected to digital or IT work" },
-];
+const serviceCategories: JobCategory[] = ["COMPUTER_REPAIR", "WEBSITE", "WEBSITE", "DESIGN", "SOCIAL_MEDIA", "NETWORKING", "APP", "OTHER"];
 
 export function PostIssueForm({ locale, defaultPhone = "" }: { locale: string; defaultPhone?: string }) {
+  const activeLocale = isLocale(locale) ? locale : "en";
+  const { order } = getDictionary(activeLocale);
+  const services = order.services.map(([label, price, hint], index) => ({
+    label,
+    price,
+    hint,
+    db: serviceCategories[index],
+  }));
   const router = useRouter();
   const [message, setMessage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -47,7 +47,7 @@ export function PostIssueForm({ locale, defaultPhone = "" }: { locale: string; d
       .insert({
         user_id: userData.user.id,
         title: selectedService.label,
-        description: `${description}\n\nFixed starting price: ${selectedService.price}\nService: ${selectedService.label}`,
+        description: `${description}\n\n${order.fixedStartingPrice}: ${selectedService.price}\n${order.service}: ${selectedService.label}`,
         location,
         contact_phone: contactPhone,
         category: selectedService.db,
@@ -56,7 +56,7 @@ export function PostIssueForm({ locale, defaultPhone = "" }: { locale: string; d
       .single();
 
     if (jobError || !job) {
-      setMessage(jobError?.message ?? "Could not create the request.");
+      setMessage(jobError?.message ?? order.couldNotCreate);
       setIsSubmitting(false);
       return;
     }
@@ -86,8 +86,8 @@ export function PostIssueForm({ locale, defaultPhone = "" }: { locale: string; d
           <div className="flex items-center gap-3">
             <span className="grid size-7 place-items-center rounded-full bg-[#14a800] text-xs font-semibold text-white">1</span>
             <div>
-              <h2 className="text-sm font-semibold text-[#111111]">Choose help</h2>
-              <p className="text-xs text-[#5f5f5f]">Fixed starting prices, like ordering a service.</p>
+              <h2 className="text-sm font-semibold text-[#111111]">{order.chooseTitle}</h2>
+              <p className="text-xs text-[#5f5f5f]">{order.chooseCopy}</p>
             </div>
           </div>
 
@@ -112,7 +112,7 @@ export function PostIssueForm({ locale, defaultPhone = "" }: { locale: string; d
         </section>
 
         <section className="rounded-2xl border border-[#d0d0c8] bg-[#f7f7f2] p-4">
-          <p className="text-xs font-semibold uppercase text-[#5f5f5f]">Selected</p>
+          <p className="text-xs font-semibold uppercase text-[#5f5f5f]">{order.selected}</p>
           <p className="mt-1 text-xl font-semibold text-[#111111]">{selectedService.label}</p>
           <p className="mt-1 text-sm font-semibold text-[#14a800]">{selectedService.price}</p>
         </section>
@@ -121,19 +121,19 @@ export function PostIssueForm({ locale, defaultPhone = "" }: { locale: string; d
           <div className="flex items-center gap-3">
             <span className="grid size-7 place-items-center rounded-full bg-[#111111] text-xs font-semibold text-white">2</span>
             <div>
-              <h2 className="text-sm font-semibold text-[#111111]">Describe it</h2>
-              <p className="text-xs text-[#5f5f5f]">One short explanation is enough.</p>
+              <h2 className="text-sm font-semibold text-[#111111]">{order.describeTitle}</h2>
+              <p className="text-xs text-[#5f5f5f]">{order.describeCopy}</p>
             </div>
           </div>
           <div className="mt-4">
-            <Label htmlFor="description">What do you need fixed?</Label>
+            <Label htmlFor="description">{order.descriptionLabel}</Label>
             <Textarea
               id="description"
               name="description"
               required
               minLength={8}
               maxLength={1200}
-              placeholder="Example: My restaurant website button stopped working on phones."
+              placeholder={order.descriptionPlaceholder}
               className="min-h-24"
             />
           </div>
@@ -143,23 +143,23 @@ export function PostIssueForm({ locale, defaultPhone = "" }: { locale: string; d
           <div className="flex items-center gap-3">
             <span className="grid size-7 place-items-center rounded-full bg-[#111111] text-xs font-semibold text-white">3</span>
             <div>
-              <h2 className="text-sm font-semibold text-[#111111]">Contact</h2>
-              <p className="text-xs text-[#5f5f5f]">So the manager can confirm details.</p>
+              <h2 className="text-sm font-semibold text-[#111111]">{order.contactTitle}</h2>
+              <p className="text-xs text-[#5f5f5f]">{order.contactCopy}</p>
             </div>
           </div>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <div>
-              <Label htmlFor="contact_phone">Phone</Label>
-              <Input id="contact_phone" name="contact_phone" type="tel" defaultValue={defaultPhone} placeholder="+995 555 12 34 56" />
+              <Label htmlFor="contact_phone">{order.phone}</Label>
+              <Input id="contact_phone" name="contact_phone" type="tel" defaultValue={defaultPhone} placeholder={order.phonePlaceholder} />
             </div>
             <div>
-              <Label htmlFor="location">Location</Label>
-              <Input id="location" name="location" placeholder="Batumi" />
+              <Label htmlFor="location">{order.location}</Label>
+              <Input id="location" name="location" placeholder={order.locationPlaceholder} />
             </div>
           </div>
           <label className="mt-4 flex min-h-20 cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-[#14a800]/40 bg-[#e9f7e7] p-4 text-center">
             <Camera className="text-[#14a800]" size={20} />
-            <span className="mt-2 text-sm font-medium text-[#111111]">Add photo if useful</span>
+            <span className="mt-2 text-sm font-medium text-[#111111]">{order.addPhoto}</span>
             <input name="image" type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" />
           </label>
         </section>
@@ -169,11 +169,11 @@ export function PostIssueForm({ locale, defaultPhone = "" }: { locale: string; d
         <div className="rounded-2xl bg-[#111111] p-4 text-white">
           <p className="flex items-center gap-2 text-xs font-semibold">
             <CheckCircle2 size={16} className="text-[#9be58f]" />
-            Submit once. A manager reviews and assigns the right worker.
+            {order.footer}
           </p>
           <Button type="submit" className="mt-4 h-11 w-full rounded-full" disabled={isSubmitting}>
             <Send size={17} />
-            {isSubmitting ? "Sending..." : `Order help - ${selectedService.price}`}
+            {isSubmitting ? order.sending : `${order.submitPrefix} - ${selectedService.price}`}
           </Button>
         </div>
       </div>

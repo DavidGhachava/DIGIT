@@ -3,31 +3,31 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import type { Locale } from "@/lib/i18n";
+import { getDictionary, type Locale } from "@/lib/i18n";
 
-const modes = {
-  fix: {
-    label: "Fix",
-    eyebrow: "For businesses and customers",
-    title: "Order local tech help in minutes.",
-    copy: "Choose a service, see the fixed starting price, and send the request to a manager.",
-    cta: "Post a problem",
-    href: "post-issue",
-  },
-  work: {
-    label: "Work",
-    eyebrow: "For verified workers",
-    title: "Get local tech work without chasing clients.",
-    copy: "Apply once, get approved, and receive manager-assigned jobs that fit your skills.",
-    cta: "Apply as worker",
-    href: "worker/apply",
-  },
-} as const;
-
-type Mode = keyof typeof modes;
+type Mode = "fix" | "work";
 
 export function Hero({ locale }: { locale: Locale }) {
   const [mode, setMode] = useState<Mode>("fix");
+  const { hero } = getDictionary(locale);
+  const modes = {
+    fix: {
+      label: hero.fix,
+      eyebrow: hero.fixEyebrow,
+      title: hero.fixTitle,
+      copy: hero.fixCopy,
+      cta: hero.fixCta,
+      href: "post-issue",
+    },
+    work: {
+      label: hero.work,
+      eyebrow: hero.workEyebrow,
+      title: hero.workTitle,
+      copy: hero.workCopy,
+      cta: hero.workCta,
+      href: "worker/apply",
+    },
+  } as const;
   const active = modes[mode];
 
   return (
@@ -50,11 +50,11 @@ export function Hero({ locale }: { locale: Locale }) {
               D
             </span>
             <span className="min-w-0 leading-5 sm:truncate">
-              Need a website, computer, design, or Wi-Fi fix in Batumi?
+              {hero.topCta}
             </span>
           </span>
           <span className="hidden items-center gap-2 sm:inline-flex">
-            Get started
+            {hero.topCtaAction}
             <ArrowRight size={18} />
           </span>
         </Link>

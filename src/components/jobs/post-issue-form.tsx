@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Camera, CheckCircle2, Send } from "lucide-react";
+import { Camera, CheckCircle2, ChevronDown, Send } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input, Label, Textarea } from "@/components/ui/field";
@@ -24,6 +24,7 @@ export function PostIssueForm({ locale, defaultPhone = "" }: { locale: string; d
   const [message, setMessage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [selectedService, setSelectedService] = useState(services[1]);
+  const [serviceMenuOpen, setServiceMenuOpen] = useState(false);
 
   async function onSubmit(formData: FormData) {
     setIsSubmitting(true);
@@ -91,30 +92,57 @@ export function PostIssueForm({ locale, defaultPhone = "" }: { locale: string; d
             </div>
           </div>
 
-          <div className="mt-4 grid gap-2 sm:grid-cols-2">
-            {services.map((service) => (
-              <button
-                key={service.label}
-                type="button"
-                onClick={() => setSelectedService(service)}
-                className={`rounded-2xl border p-3 text-left transition ${
-                  selectedService.label === service.label ? "border-[#14a800] bg-[#f4fbf2]" : "border-[#deded7] hover:border-[#14a800]/60"
-                }`}
-              >
-                <span className="flex items-center justify-between gap-3">
-                  <span className="text-sm font-semibold text-[#111111]">{service.label}</span>
-                  <span className="shrink-0 rounded-full bg-[#111111] px-2.5 py-1 text-xs font-semibold text-white">{service.price}</span>
+          <div className="relative mt-4">
+            <button
+              type="button"
+              onClick={() => setServiceMenuOpen((open) => !open)}
+              className="flex w-full items-center justify-between gap-3 rounded-2xl border border-[#14a800] bg-[#f4fbf2] p-3 text-left transition hover:bg-[#eef9eb]"
+              aria-expanded={serviceMenuOpen}
+            >
+              <span className="min-w-0">
+                <span className="flex items-center gap-2">
+                  <span className="truncate text-sm font-semibold text-[#111111]">{selectedService.label}</span>
+                  <span className="shrink-0 rounded-full bg-[#111111] px-2.5 py-1 text-xs font-semibold text-white">
+                    {selectedService.price}
+                  </span>
                 </span>
-                <span className="mt-1 block text-xs leading-4 text-[#5f5f5f]">{service.hint}</span>
-              </button>
-            ))}
-          </div>
-        </section>
+                <span className="mt-1 block truncate text-xs text-[#5f5f5f]">{selectedService.hint}</span>
+              </span>
+              <ChevronDown
+                size={18}
+                className={`shrink-0 text-[#111111] transition ${serviceMenuOpen ? "rotate-180" : ""}`}
+              />
+            </button>
 
-        <section className="rounded-2xl border border-[#d0d0c8] bg-[#f7f7f2] p-4">
-          <p className="text-xs font-semibold uppercase text-[#5f5f5f]">{order.selected}</p>
-          <p className="mt-1 text-xl font-semibold text-[#111111]">{selectedService.label}</p>
-          <p className="mt-1 text-sm font-semibold text-[#14a800]">{selectedService.price}</p>
+            {serviceMenuOpen ? (
+              <div className="absolute z-20 mt-2 max-h-72 w-full overflow-y-auto rounded-2xl border border-[#deded7] bg-white p-1.5 shadow-xl shadow-black/10">
+                {services.map((service) => {
+                  const selected = selectedService.label === service.label;
+                  return (
+                    <button
+                      key={service.label}
+                      type="button"
+                      onClick={() => {
+                        setSelectedService(service);
+                        setServiceMenuOpen(false);
+                      }}
+                      className={`flex w-full items-start justify-between gap-3 rounded-xl px-3 py-2.5 text-left transition ${
+                        selected ? "bg-[#f4fbf2]" : "hover:bg-[#f7f7f2]"
+                      }`}
+                    >
+                      <span className="min-w-0">
+                        <span className="block truncate text-sm font-semibold text-[#111111]">{service.label}</span>
+                        <span className="mt-0.5 block truncate text-xs text-[#5f5f5f]">{service.hint}</span>
+                      </span>
+                      <span className="shrink-0 rounded-full bg-[#111111] px-2.5 py-1 text-xs font-semibold text-white">
+                        {service.price}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            ) : null}
+          </div>
         </section>
 
         <section>
